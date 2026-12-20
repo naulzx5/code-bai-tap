@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS Quản lý Sinh viên</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">QLSV CMS</div>
+      <nav class="nav-tabs" aria-label="Điều hướng chính">
+        <button type="button" class="nav-tab active hidden" data-tab="students" data-perm="student.read">
+          Sinh viên
+        </button>
+        <button type="button" class="nav-tab hidden" data-tab="users" data-perm="user.read">
+          Người dùng
+        </button>
+        <button type="button" class="nav-tab hidden" data-tab="roles" data-perm="role.read">
+          Vai trò &amp; phân quyền
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" id="btn-shortcuts" class="btn btn-sm" title="Phím tắt (Alt+H)">
+        Phím tắt <kbd>Alt+H</kbd>
+      </button>
+      <div class="user-chip">
+        <span id="current-user-name">...</span>
+        <span id="current-user-role" class="badge badge-primary">...</span>
+      </div>
+      <button type="button" id="btn-logout" class="btn btn-sm">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div id="no-access-banner" class="card hidden" style="padding: 32px; text-align: center;">
+      <h2>Bạn chưa được cấp quyền xem phân hệ nào</h2>
+      <p style="color: var(--text-muted);">Vui lòng liên hệ Quản trị viên để được cấp quyền truy cập.</p>
+    </div>
+
+    <!-- TAB 1: MODULE SINH VIÊN -->
+    <section id="tab-students" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Danh sách sinh viên</h2>
+        <div id="selection-summary" style="color: var(--text-muted); font-size: 13px;">
+          Chưa chọn dòng nào
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input
+            id="student-search"
+            type="search"
+            class="input"
+            placeholder="Tìm mã SV, họ tên, lớp, ngành, email, SĐT, ghi chú... (Alt+Q)"
+          />
+          <button type="button" id="btn-clear-search" class="btn btn-sm hidden">Xóa lọc</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" id="btn-add-student" class="btn btn-primary hidden" data-perm="student.create">
+            Thêm <kbd>Alt+N</kbd>
+          </button>
+          <button type="button" id="btn-view-student" class="btn hidden" data-perm="student.read" disabled>
+            Xem <kbd>Alt+V</kbd>
+          </button>
+          <button type="button" id="btn-edit-student" class="btn hidden" data-perm="student.update" disabled>
+            Sửa <kbd>Alt+U</kbd>
+          </button>
+          <button type="button" id="btn-copy-student" class="btn hidden" data-perm="student.create" disabled>
+            Sao chép <kbd>Alt+C</kbd>
+          </button>
+          <button type="button" id="btn-delete-student" class="btn btn-danger hidden" data-perm="student.delete" disabled>
+            Xóa <kbd>Alt+X</kbd>
+          </button>
+          <button type="button" id="btn-import-student" class="btn hidden" data-perm="student.import">
+            Nhập file <kbd>Alt+I</kbd>
+          </button>
+          <button type="button" id="btn-export-student" class="btn hidden" data-perm="student.export">
+            Xuất file <kbd>Alt+E</kbd>
+          </button>
+          <button type="button" id="btn-columns" class="btn">
+            Cột <kbd>Alt+K</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="students-table">
+          <thead id="students-thead"></thead>
+          <tbody id="students-tbody">
+            <tr><td colspan="12" class="empty-cell">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <div class="pagination-info">
+          <label style="display: inline-flex; align-items: center; gap: 6px;">
+            Hiển thị
+            <select id="student-page-size" class="select" style="width: auto; padding: 4px 8px;">
+              <option value="10" selected>10</option>
+              <option value="15">15</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+            dòng/trang
+          </label>
+          <span id="student-total-info">Tổng: 0 bản ghi</span>
+        </div>
+        <div class="pagination-controls" id="student-pagination"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NGƯỜI DÙNG -->
+    <section id="tab-users" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Quản lý tài khoản người dùng</h2>
+        <button type="button" id="btn-add-user" class="btn btn-primary hidden" data-perm="user.create">
+          Thêm người dùng
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tên đăng nhập</th>
+              <th>Họ tên</th>
+              <th>Email</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="7" class="empty-cell">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: VAI TRÒ & PHÂN QUYỀN -->
+    <section id="tab-roles" class="hidden">
+      <div class="roles-layout">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Vai trò</h2>
+            <button type="button" id="btn-add-role" class="btn btn-primary btn-sm hidden" data-perm="role.create">
+              + Thêm vai trò
+            </button>
+          </div>
+          <div id="roles-list" class="role-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="role-detail-title">Chọn vai trò</h2>
+              <small id="role-detail-subtitle" style="color: var(--text-muted);"></small>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" id="btn-delete-role" class="btn btn-danger btn-sm hidden" data-perm="role.delete">
+                Xóa vai trò
+              </button>
+              <button type="button" id="btn-save-role" class="btn btn-primary btn-sm hidden" data-perm="role.update">
+                Lưu phân quyền
+              </button>
+            </div>
+          </div>
+
+          <div style="padding: 16px;">
+            <div id="role-locked-alert" class="alert alert-warning hidden">
+              Vai trò hệ thống <strong>Quản trị viên</strong> bị khóa sửa và xóa để đảm bảo an toàn hệ thống.
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="form-group">
+                <label for="role-name-input">Tên vai trò</label>
+                <input id="role-name-input" type="text" class="input" />
+              </div>
+              <div class="form-group">
+                <label for="role-desc-input">Mô tả</label>
+                <input id="role-desc-input" type="text" class="input" />
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table matrix-table">
+                <thead id="role-matrix-head"></thead>
+                <tbody id="role-matrix-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: SINH VIÊN (THÊM / SỬA / XEM) -->
+  <div id="student-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="student-modal-title">Thêm sinh viên</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="student-modal">✕</button>
+      </div>
+      <form id="student-form" novalidate>
+        <div class="modal-body">
+          <div id="student-form-alert" class="alert alert-error hidden"></div>
+
+          <div class="form-group form-full">
+            <label>Ảnh sinh viên (PNG, JPEG, WebP — tối đa 5 MB)</label>
+            <div class="avatar-upload-box">
+              <img id="student-avatar-preview" class="avatar-preview-lg hidden" alt="Xem trước ảnh" />
+              <div id="student-avatar-empty" class="avatar-placeholder" style="width:72px;height:72px;border-radius:10px;font-size:18px;">
+                SV
+              </div>
+              <div style="flex: 1;">
+                <input id="student-avatar-input" type="file" accept="image/png,image/jpeg,image/webp" />
+                <div style="margin-top: 6px; display: flex; gap: 8px; align-items: center;">
+                  <button type="button" id="btn-remove-avatar" class="btn btn-sm hidden">Xóa ảnh</button>
+                  <small id="student-avatar-hint" style="color: var(--text-muted);">
+                    Khi sửa, nếu không chọn ảnh mới hệ thống sẽ giữ nguyên ảnh cũ.
+                  </small>
+                </div>
+                <div class="field-error" data-error-for="avatar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="f-student_code">Mã sinh viên *</label>
+              <input id="f-student_code" name="student_code" type="text" class="input" required />
+              <div class="field-error" data-error-for="student_code"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-full_name">Họ và tên *</label>
+              <input id="f-full_name" name="full_name" type="text" class="input" required />
+              <div class="field-error" data-error-for="full_name"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-class_name">Lớp *</label>
+              <input id="f-class_name" name="class_name" type="text" class="input" required />
+              <div class="field-error" data-error-for="class_name"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-major">Ngành học *</label>
+              <input id="f-major" name="major" type="text" class="input" required />
+              <div class="field-error" data-error-for="major"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-gender">Giới tính</label>
+              <select id="f-gender" name="gender" class="select">
+                <option value="">-- Chọn --</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+              <div class="field-error" data-error-for="gender"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-dob">Ngày sinh</label>
+              <input id="f-dob" name="dob" type="date" class="input" />
+              <div class="field-error" data-error-for="dob"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" class="input" />
+              <div class="field-error" data-error-for="email"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-phone">Số điện thoại</label>
+              <input id="f-phone" name="phone" type="text" class="input" />
+              <div class="field-error" data-error-for="phone"></div>
+            </div>
+
+            <div class="form-group form-full">
+              <label for="f-notes">Ghi chú</label>
+              <textarea id="f-notes" name="notes" rows="2" class="textarea"></textarea>
+              <div class="field-error" data-error-for="notes"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="student-modal">
+            Đóng <kbd>Esc</kbd>
+          </button>
+          <button type="submit" id="student-form-submit" class="btn btn-primary">
+            Lưu <kbd>Alt+S</kbd>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: XÁC NHẬN -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-title">Xác nhận</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="confirm-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin: 0;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="confirm-modal">Hủy <kbd>Esc</kbd></button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NHẬP FILE -->
+  <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Nhập danh sách sinh viên (.xlsx / .json / .xml)</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="import-modal">✕</button>
+      </div>
+      <form id="import-form">
+        <div class="modal-body">
+          <div class="alert alert-info">
+            Tải file mẫu để xem đúng cấu trúc cột:
+            <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" data-template-format="xlsx">Mẫu Excel (.xlsx)</button>
+              <button type="button" class="btn btn-sm" data-template-format="json">Mẫu JSON (.json)</button>
+              <button type="button" class="btn btn-sm" data-template-format="xml">Mẫu XML (.xml)</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="import-file-input">Chọn tệp dữ liệu *</label>
+            <input id="import-file-input" type="file" accept=".xlsx,.json,.xml" class="input" required />
+          </div>
+
+          <div id="import-errors-box" class="import-errors-list hidden"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="import-modal">Đóng <kbd>Esc</kbd></button>
+          <button type="submit" id="import-submit-btn" class="btn btn-primary">
+            Nhập dữ liệu <kbd>Alt+S</kbd>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: XUẤT FILE -->
+  <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Xuất danh sách sinh viên</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="export-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top: 0; color: var(--text-muted);">
+          Xuất dữ liệu theo bộ lọc tìm kiếm hiện tại dưới định dạng:
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button type="button" class="btn btn-primary" data-export-format="xlsx">Xuất Excel (.xlsx)</button>
+          <button type="button" class="btn" data-export-format="json">Xuất JSON (.json)</button>
+          <button type="button" class="btn" data-export-format="xml">Xuất XML (.xml)</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="export-modal">Đóng <kbd>Esc</kbd></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ẨN/HIỆN CỘT -->
+  <div id="columns-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Ẩn / hiện cột hiển thị</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="columns-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="columns-checkboxes" class="columns-list"></div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button type="button" id="btn-reset-columns" class="btn btn-sm">Khôi phục mặc định</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="columns-modal">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHÍM TẮT -->
+  <div id="shortcuts-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Bảng phím tắt hệ thống</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="shortcuts-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Phím tắt</th>
+              <th>Chức năng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>Alt+N</kbd></td><td>Thêm sinh viên mới</td></tr>
+            <tr><td><kbd>Alt+U</kbd></td><td>Sửa sinh viên đang chọn (1 dòng)</td></tr>
+            <tr><td><kbd>Alt+V</kbd></td><td>Xem chi tiết sinh viên đang chọn (1 dòng)</td></tr>
+            <tr><td><kbd>Alt+X</kbd></td><td>Xóa một hoặc nhiều sinh viên đã chọn</td></tr>
+            <tr><td><kbd>Alt+Q</kbd></td><td>Di chuyển con trỏ vào ô tìm kiếm</td></tr>
+            <tr><td><kbd>Alt+C</kbd></td><td>Sao chép một hoặc nhiều sinh viên đã chọn</td></tr>
+            <tr><td><kbd>Alt+I</kbd></td><td>Mở hộp thoại nhập file (.xlsx/.json/.xml)</td></tr>
+            <tr><td><kbd>Alt+E</kbd></td><td>Mở hộp thoại xuất file (.xlsx/.json/.xml)</td></tr>
+            <tr><td><kbd>Alt+K</kbd></td><td>Mở cấu hình ẩn/hiện cột</td></tr>
+            <tr><td><kbd>Alt+H</kbd></td><td>Mở bảng hướng dẫn phím tắt</td></tr>
+            <tr><td><kbd>Alt+S</kbd></td><td>Lưu biểu mẫu đang mở</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Đóng hộp thoại hiện tại</td></tr>
+          </tbody>
+        </table>
+        <p style="margin: 10px 0 0; color: var(--text-muted); font-size: 12.5px;">
+          Trên macOS, dùng phím <strong>Option (⌥)</strong> thay cho <strong>Alt</strong>.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="shortcuts-modal">Đóng <kbd>Esc</kbd></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NGƯỜI DÙNG -->
+  <div id="user-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="user-modal-title">Thêm người dùng</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="user-modal">✕</button>
+      </div>
+      <form id="user-form">
+        <div class="modal-body">
+          <div id="user-form-error" class="alert alert-error hidden"></div>
+          <div class="form-group">
+            <label for="u-username">Tên đăng nhập *</label>
+            <input id="u-username" type="text" class="input" required />
+          </div>
+          <div class="form-group" id="u-password-group">
+            <label for="u-password">Mật khẩu *</label>
+            <input id="u-password" type="password" class="input" placeholder="Tối thiểu 6 ký tự" />
+          </div>
+          <div class="form-group">
+            <label for="u-full_name">Họ và tên *</label>
+            <input id="u-full_name" type="text" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="u-email">Email</label>
+            <input id="u-email" type="email" class="input" />
+          </div>
+          <div class="form-group">
+            <label for="u-role_id">Vai trò *</label>
+            <select id="u-role_id" class="select"></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="user-modal">Đóng <kbd>Esc</kbd></button>
+          <button type="submit" class="btn btn-primary">Lưu <kbd>Alt+S</kbd></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ĐẶT LẠI MẬT KHẨU -->
+  <div id="password-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Đặt lại mật khẩu</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="password-modal">✕</button>
+      </div>
+      <form id="password-form">
+        <div class="modal-body">
+          <p id="pw-user-label" style="margin-top: 0; font-weight: 600;"></p>
+          <div id="pw-form-error" class="alert alert-error hidden"></div>
+          <div class="form-group">
+            <label for="pw-new-input">Mật khẩu mới *</label>
+            <input id="pw-new-input" type="password" class="input" minlength="6" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="password-modal">Hủy <kbd>Esc</kbd></button>
+          <button type="submit" class="btn btn-primary">Cập nhật <kbd>Alt+S</kbd></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TẠO VAI TRÒ -->
+  <div id="role-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Tạo vai trò mới</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="role-modal">✕</button>
+      </div>
+      <form id="role-form">
+        <div class="modal-body">
+          <div id="role-form-error" class="alert alert-error hidden"></div>
+          <div class="form-group">
+            <label for="r-code">Mã vai trò * (chữ thường, số, _, -)</label>
+            <input id="r-code" type="text" class="input" placeholder="vd: tro_giang" required />
+          </div>
+          <div class="form-group">
+            <label for="r-name">Tên vai trò *</label>
+            <input id="r-name" type="text" class="input" placeholder="vd: Trợ giảng" required />
+          </div>
+          <div class="form-group">
+            <label for="r-description">Mô tả</label>
+            <input id="r-description" type="text" class="input" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="role-modal">Hủy <kbd>Esc</kbd></button>
+          <button type="submit" class="btn btn-primary">Tạo vai trò <kbd>Alt+S</kbd></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

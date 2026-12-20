@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — Hệ thống Quản lý Sinh viên</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="login-body">
+  <main class="login-wrapper">
+    <section class="login-card">
+      <div class="login-header">
+        <h1>Quản lý Sinh viên</h1>
+        <p>Đăng nhập vào hệ thống CMS phân quyền RBAC</p>
+      </div>
+
+      <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="username">Tên đăng nhập</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            class="input"
+            placeholder="Nhập tên đăng nhập..."
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            class="input"
+            placeholder="Nhập mật khẩu..."
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button id="login-submit" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+          Đăng nhập
+        </button>
+      </form>
+
+      <div class="demo-accounts">
+        <h3>Tài khoản mẫu (nhấn để điền nhanh)</h3>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" data-user="admin" data-pass="Admin@123">
+            <strong>admin</strong>
+            <span>Quản trị viên (Toàn quyền)</span>
+          </button>
+          <button type="button" class="demo-btn" data-user="giaovu" data-pass="Giaovu@123">
+            <strong>giaovu</strong>
+            <span>Giáo vụ (QL SV + Xem User)</span>
+          </button>
+          <button type="button" class="demo-btn" data-user="giangvien" data-pass="Giangvien@123">
+            <strong>giangvien</strong>
+            <span>Giảng viên (Xem, Sửa, Xuất)</span>
+          </button>
+          <button type="button" class="demo-btn" data-user="viewer" data-pass="Viewer@123">
+            <strong>viewer</strong>
+            <span>Người xem (Chỉ xem SV)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

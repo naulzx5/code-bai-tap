@@ -1,0 +1,23 @@
+{
+  "name": "quan-ly-sinh-vien",
+  "version": "1.0.0",
+  "description": "Mini Project Quản lý sinh viên (Express 5 + SQLite node:sqlite + RBAC + Excel/XML/JSON + Nginx)",
+  "main": "server.js",
+  "type": "commonjs",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.js",
+    "logs:seed": "node scripts/generate-sample-logs.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "fast-xml-parser": "^5.12.1",
+    "multer": "^2.5.0"
+  }
+}
